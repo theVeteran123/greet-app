@@ -1,0 +1,48 @@
+
+
+name: Python App Testing 
+
+on: push 
+
+jobs: 
+   test: 
+      runs-on: ubuntu-latest 
+      steps: 
+        - name: Retrieve the code 
+          uses: actions/checkout@v6 
+
+        - name: Setup Python 
+          uses: actions/setup-python@v6
+          with: 
+              python-version: '3.14.4' 
+
+        - name: Install Ruff 
+          uses: astral-sh/ruff-action@v4.1.0
+          with: 
+              version: "latest"
+              args: "--version"
+
+        - name: Check Syntax Run Syntax, Unit and Linting Tests
+          run: python -m py_compile greet.py test_greet.py
+          
+        - name: Report Success
+          if: success()
+          run: echo "Syntax test passed"
+
+        - name: Unit Testing 
+          run: python3 -m unittest -v
+
+        - name: Report Success
+          if: success()
+          run: echo "Unit testing passed"
+
+        - name: Linting Test 
+          run: ruff check greet.py test_greet.py
+
+        - name: Report Success
+          if: success()
+          run: echo "Ruff Test passed" 
+           
+           
+
+
