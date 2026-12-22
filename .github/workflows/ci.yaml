@@ -25,23 +25,66 @@ jobs:
         - name: Check Syntax Run Syntax, Unit and Linting Tests
           run: python -m py_compile greet.py test_greet.py
           
-        - name: Report Success
+        - name: Verify result 
           if: success()
           run: echo "Syntax test passed"
 
         - name: Unit Testing 
           run: python3 -m unittest -v
 
-        - name: Report Success
+        - name: Verify result 
           if: success()
           run: echo "Unit testing passed"
 
-        - name: Linting Test 
+        - name: Linting Test
           run: ruff check greet.py test_greet.py
 
-        - name: Report Success
+        - name: Verify result 
           if: success()
           run: echo "Ruff Test passed" 
+
+
+   container-preparation: 
+        needs: test 
+        runs-on: ubuntu-latest 
+        steps: 
+          - name: Retrieve the code 
+            uses: actions/checkout@v6
+
+          - name: Build the Docker Image 
+            run: docker build -t greet_app:v1 . 
+
+          - name: Verify result 
+            if: success()
+            run: echo "Image was created successfully"
+
+          - name: Smoke Test the Container 
+            shell: bash 
+            run: echo "Kristiyan" | docker run --rm -i greet_app:v1 | grep -F "Hello Kristiyan, welcome to my application!"
+
+          - name: Verify result 
+            if: success()
+            run: echo "The application executes successfully"
+
+          - name: Export Docker Image 
+            run: docker save -o greet-app.tar greet_app:v1
+
+          - name: Upload Docker Image 
+            uses: actions/upload-artifact@v4
+            with: 
+              name: greet-app-image
+              path: greet-app.tar
+              retention-days: 7 
+              if-no-files-found: error  
+
+
+          
+
+          
+
+
+
+        
            
            
 
