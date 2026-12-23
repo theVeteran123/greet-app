@@ -22,21 +22,21 @@ jobs:
               version: "latest"
               args: "--version"
 
-        - name: Check Syntax Run Syntax, Unit and Linting Tests
+        - name: Check Syntax
           run: python -m py_compile greet.py test_greet.py
           
         - name: Verify result 
           if: success()
           run: echo "Syntax test passed"
 
-        - name: Unit Testing 
+        - name: Unit Test
           run: python3 -m unittest -v
 
         - name: Verify result 
           if: success()
           run: echo "Unit testing passed"
 
-        - name: Linting Test
+        - name: Ruff Linting Test 
           run: ruff check greet.py test_greet.py
 
         - name: Verify result 
